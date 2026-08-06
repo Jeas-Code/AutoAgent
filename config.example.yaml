@@ -1,0 +1,11 @@
+config_version: 23
+
+model:
+  default: deepseek-v4-pro
+  provider: deepseek
+
+agent:
+  reasoning_effort: medium
+
+tts:
+  provider: edge

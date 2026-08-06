@@ -1,0 +1,29 @@
+# Hermes runtime: credentials, sessions, logs, databases, venvs and upstream checkout.
+/hermes/
+
+# Local secrets and configuration backups.
+.env
+.env.*
+!.env.example
+*.bak
+*.bak.*
+
+# Python caches and virtual environments.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime data.
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.pid
+*.lock
+
+# Editor and OS files.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
