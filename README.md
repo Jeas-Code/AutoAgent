@@ -15,6 +15,10 @@ AutoAgent 是一个以 Hermes Agent 为运行核心、以飞书为当前入口�
 
 > `hermes/` 包含 API Key、飞书密钥、会话、日志、数据库、虚拟环境和 Hermes 上游源码，因此被 Git 完全忽略，不会上传到 GitHub。
 
+### 为什么不提交 `hermes/`
+
+`hermes/` 是本机运行状态，不是可分发源码，其中包含真实凭据、私聊记录、会话数据库、日志、缓存、虚拟环境和嵌套的 Hermes 上游 Git 仓库。直接提交不仅会泄露隐私，还会使仓库额外增加数百 MB。项目通过 `.env.example`、`config.example.yaml` 和管理脚本提供可复现配置；如需固定 Hermes 版本，应记录上游 commit 或使用 Git submodule，而不是提交整个运行目录。
+
 ## 目录结构
 
 ```text
@@ -28,6 +32,7 @@ PersonalAssistant/
 ├─ configure_tokenfree.py          # 安全配置 TokenFree
 ├─ verify_tokenfree.py             # 脱敏检查 TokenFree 模型
 ├─ inspect_ccswitch_db.py          # 脱敏检查 CC Switch provider
+├─ set_feishu_home.py              # 自动设置唯一 Feishu 私聊为主页频道
 ├─ start_gateway.ps1               # 启动飞书网关
 ├─ stop_gateway.ps1                # 停止飞书网关
 ├─ status_gateway.ps1              # 查看飞书网关状态
@@ -92,6 +97,20 @@ TokenFree 的模型池可能动态变化，可先只读取模型列表：
 ```
 
 修改模型配置后，重启 Gateway 才会应用到飞书回复。
+
+## Feishu 主页频道
+
+Hermes 使用主页频道接收定时任务结果和跨平台消息。模型切换不会设置该字段；如果未配置，新的飞书会话会提示 `No home channel is set for Feishu`。
+
+当机器人只发现一个 Feishu 私聊时，可自动设置：
+
+```powershell
+.\hermes\hermes-agent\venv\Scripts\python.exe .\set_feishu_home.py
+.\stop_gateway.ps1
+.\start_gateway.ps1
+```
+
+如果存在多个飞书私聊或群聊，请在希望接收主动消息的会话中发送 `/sethome`，Hermes 会保存准确的 chat ID。
 
 ## 新设备部署
 
