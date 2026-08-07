@@ -112,6 +112,78 @@ Hermes 使用主页频道接收定时任务结果和跨平台消息。模型切�
 
 如果存在多个飞书私聊或群聊，请在希望接收主动消息的会话中发送 `/sethome`，Hermes 会保存准确的 chat ID。
 
+## 已落地功能使用方法
+
+### 定时任务
+
+在飞书对话里用自然语言下达，例如：
+
+```
+每天早上 8 点帮我检查一下桌面有没有新的 .xlsx 文件，有的话告诉我文件名
+每隔 30 分钟截一张全屏图保存到 D:\截图存档
+```
+
+Hermes 的 `cronjob` 工具会把任务写入内部调度器；结果通过飞书主页频道主动推送给你。
+
+### 发送文件到飞书
+
+让小鱼儿把本机文件发给你本人或者某个群聊：
+
+```
+把 C:\Users\me\桌面\报表.xlsx 发给我
+把 D:\截图存档\screenshot-1234.png 发到 智能体测试 这个群
+```
+
+Hermes 会自动把 `MEDIA:<文件路径>` 转成飞书原生文件消息上传并投递。  
+跨会话主动发送（如定时任务结果中附带文件）使用 `send_message` 工具，格式：
+
+```
+send_message(target="feishu:oc_<群ID>", text="...", media=["/path/to/file"])
+```
+
+### 浏览器操作
+
+直接用对话描述任务，agent-browser 0.25.5 已安装，Chrome 已就绪，无需额外配置：
+
+```
+打开 https://feishu.cn 截个图
+帮我在淘宝上搜索"机械键盘"，把第一个结果的标题和价格告诉我
+```
+
+### Windows 桌面控制
+
+通过 `desktop` MCP 服务提供以下工具（Hermes 工具名前缀 `mcp_desktop_`）：
+
+| 工具 | 说明 |
+|------|------|
+| `screen_info` | 屏幕分辨率 + 鼠标当前位置 |
+| `screenshot` | 截图，返回文件路径（可直接用 MEDIA 标签发飞书）及缩略图 |
+| `list_windows` | 枚举所有可见窗口 |
+| `focus_window` | 按标题子串聚焦窗口 |
+| `click` | 点击屏幕坐标，支持单击 / 双击 / 右键 |
+| `move_mouse` | 移动鼠标（用于触发悬停菜单） |
+| `scroll` | 鼠标滚轮 |
+| `type_text` | 输入 ASCII 文本 |
+| `paste_text` | 粘贴中文或富文本（剪贴板 + Ctrl+V） |
+| `press_keys` | 快捷键，例如 `ctrl+s`、`alt+tab` |
+| `open_app` | 启动白名单内的程序（默认：Excel、Chrome、飞书等） |
+| `get_clipboard` | 读取剪贴板文本 |
+
+调用示例（直接对话）：
+
+```
+截一张当前屏幕的图，发给我看看
+帮我打开 Excel，把 D:\data.csv 的前5行数据复制出来
+```
+
+若要放行白名单外的程序，在 `hermes/.env` 里加：
+
+```
+DESKTOP_ALLOWED_APPS=notepad,chrome,your_app.exe
+```
+
+**注意**：桌面控制会直接操作本机鼠标键盘。执行前确认屏幕上没有重要的未保存内容；鼠标甩到屏幕左上角可紧急中断 pyautogui。
+
 ## 新设备部署
 
 1. 克隆本仓库：
@@ -142,12 +214,13 @@ Hermes 使用主页频道接收定时任务结果和跨平台消息。模型切�
 - [x] 飞书机器人建立、配对和稳定对话
 - [x] DeepSeek/TokenFree/Ollama 模型切换基础
 - [x] Hermes 运行目录项目化与安全隔离
-- [ ] 飞书云文档检索与权限同步
-- [ ] 飞书聊天记录检索
-- [ ] `C:\Programs`、`C:\智周` 本地知识库索引
-- [ ] 定时任务和结果主动推送
-- [ ] 处理后文件发送到个人或群聊
-- [ ] 浏览器与桌面软件操作
+- [x] 定时任务和结果主动推送（`cron_mode: approve`，cronjob 工具已启用）
+- [x] 处理后文件发送到个人或群聊（MEDIA 标签 + send_message 工具）
+- [x] 浏览器操作（agent-browser 0.25.5 + 本机 Chrome，无需额外配置）
+- [x] Windows 桌面软件操作（desktop MCP server，见 `hermes/tools/desktop_control/`）
+- [ ] 飞书云文档检索与权限同步（代码已就绪，待走 OAuth 拿 user token）
+- [ ] 飞书聊天记录检索（代码已就绪，待走 OAuth 拿 user token）
+- [x] `C:\Programs`、`C:\智周` 本地知识库索引（关键词 + 语义向量检索已上线）
 - [ ] 飞书会议接入、会议问答和任务提取
 - [ ] 钉钉、企微和微信适配器
 

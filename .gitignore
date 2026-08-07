@@ -13,6 +13,8 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+# meeting_bot deps (faster-whisper + onnxruntime, ~1 GB)
+.venv-meeting/
 
 # Runtime data.
 *.log
@@ -27,3 +29,6 @@ venv/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# WorkBuddy local data: agent memory, automations, skills, runtime state.
+.workbuddy/
