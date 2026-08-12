@@ -7,6 +7,7 @@
 !.env.example
 *.bak
 *.bak.*
+feishu_user_token.json
 
 # Python caches and virtual environments.
 __pycache__/
